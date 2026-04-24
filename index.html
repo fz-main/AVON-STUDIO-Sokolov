@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AVON STUDIO — Cheb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --gold:#c9a84c;
+    --gold2:#e8c97a;
+    --dark:#0d0d0d;
+    --dark2:#141414;
+    --dark3:#1e1e1e;
+    --light:#f5f0e8;
+    --text:#e8e0d0;
+    --muted:#8a8070;
+    --white:#ffffff;
+  }
+  html{scroll-behavior:smooth;overflow-x:hidden}
+  body{
+    background:var(--dark);
+    color:var(--text);
+    font-family:'Jost',sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+    cursor:none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor{
+    position:fixed;width:10px;height:10px;
+    background:var(--gold);border-radius:50%;
+    pointer-events:none;z-index:99999;
+    transform:translate(-50%,-50%);
+    transition:width .3s,height .3s,opacity .3s;
+    mix-blend-mode:difference;
+  }
+  .cursor-ring{
+    position:fixed;width:38px;height:38px;
+    border:1px solid rgba(201,168,76,.5);border-radius:50%;
+    pointer-events:none;z-index:99998;
+    transform:translate(-50%,-50%);
+    transition:all .12s ease;
+    mix-blend-mode:difference;
+  }
+  body:hover .cursor{opacity:1}
+
+  /* LOADER */
+  #loader{
+    position:fixed;inset:0;z-index:9999;
+    background:var(--dark);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+    transition:opacity .8s ease, visibility .8s ease;
+  }
+  #loader.hidden{opacity:0;visibility:hidden}
+  .loader-logo{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(3rem,8vw,7rem);
+    font-weight:900;
+    color:transparent;
+    background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold));
+    -webkit-background-clip:text;background-clip:text;
+    letter-spacing:.15em;
+    opacity:0;
+    animation:logoReveal 1s ease .3s forwards;
+  }
+  .loader-sub{
+    font-family:'Jost',sans-serif;
+    font-size:clamp(.8rem,2vw,1rem);
+    letter-spacing:.5em;
+    color:var(--muted);
+    text-transform:uppercase;
+    opacity:0;
+    animation:logoReveal 1s ease .7s forwards;
+    margin-top:.5rem;
+  }
+  .loader-bar{
+    width:200px;height:1px;
+    background:rgba(201,168,76,.15);
+    margin-top:2rem;
+    position:relative;overflow:hidden;
+  }
+  .loader-bar::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    animation:barScan 1.5s ease .5s forwards;
+    transform:translateX(-100%);
+  }
+  .loader-particles{position:absolute;inset:0;overflow:hidden}
+  .lp{
+    position:absolute;width:2px;height:2px;
+    background:var(--gold);border-radius:50%;opacity:0;
+    animation:particleFly 2s ease forwards;
+  }
+  @keyframes logoReveal{
+    0%{opacity:0;transform:translateY(20px)}
+    100%{opacity:1;transform:translateY(0)}
+  }
+  @keyframes barScan{
+    0%{transform:translateX(-100%);opacity:0}
+    20%{opacity:1}
+    100%{transform:translateX(100%);opacity:0}
+  }
+  @keyframes particleFly{
+    0%{opacity:0;transform:translate(0,0) scale(0)}
+    30%{opacity:1;transform:translate(var(--tx),var(--ty)) scale(1)}
+    100%{opacity:0;transform:translate(calc(var(--tx)*3),calc(var(--ty)*3)) scale(0)}
+  }
+
+  /* NOISE OVERLAY */
+  .noise{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    opacity:.025;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    padding:1.2rem clamp(1rem,5vw,3rem);
+    display:flex;align-items:center;justify-content:space-between;
+    transition:all .5s ease;
+  }
+  nav.scrolled{
+    background:rgba(13,13,13,.9);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(201,168,76,.1);
+    padding:.8rem clamp(1rem,5vw,3rem);
+  }
+  .nav-logo{
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem;font-weight:900;
+    color:var(--gold);letter-spacing:.12em;
+    text-decoration:none;
+  }
+  .nav-links{display:flex;gap:2rem;align-items:center}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;
+    font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;
+    transition:color .3s;font-weight:400;
+  }
+  .nav-links a:hover{color:var(--gold)}
+  .lang-switch{
+    display:flex;gap:.5rem;
+  }
+  .lang-btn{
+    background:none;border:1px solid rgba(201,168,76,.3);
+    color:var(--muted);font-size:.7rem;letter-spacing:.1em;
+    text-transform:uppercase;padding:.3rem .6rem;cursor:pointer;
+    transition:all .3s;font-family:'Jost',sans-serif;
+  }
+  .lang-btn:hover,.lang-btn.active{
+    background:var(--gold);color:var(--dark);
+    border-color:var(--gold);
+  }
+  .nav-menu{
+    display:none;flex-direction:column;gap:5px;cursor:pointer;
+    padding:.5rem;
+  }
+  .nav-menu span{
+    display:block;width:24px;height:1px;
+    background:var(--gold);transition:all .3s;
+  }
+  @media(max-width:768px){
+    .nav-links{display:none;position:fixed;inset:0;
+      background:rgba(13,13,13,.97);flex-direction:column;
+      justify-content:center;align-items:center;gap:2.5rem;z-index:999}
+    .nav-links.open{display:flex}
+    .nav-links a{font-size:1.2rem}
+    .nav-menu{display:flex}
+    .lang-switch{gap:.3rem}
+    .lang-btn{padding:.25rem .45rem;font-size:.65rem}
+  }
+
+  /* HERO */
+  #hero{
+    position:relative;min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute;inset:0;
+    background:radial-gradient(ellipse 80% 80% at 50% 0%,rgba(201,168,76,.08) 0%,transparent 60%),
+               radial-gradient(ellipse 40% 60% at 80% 80%,rgba(201,168,76,.05) 0%,transparent 50%),
+               var(--dark);
+  }
+  .hero-lines{
+    position:absolute;inset:0;overflow:hidden;
+  }
+  .hero-line{
+    position:absolute;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(201,168,76,.2),transparent);
+    animation:lineSweep 8s ease-in-out infinite;
+  }
+  @keyframes lineSweep{
+    0%,100%{transform:translateX(-100%);opacity:0}
+    50%{opacity:1}
+    100%{transform:translateX(100%)}
+  }
+  .hero-orb{
+    position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;
+  }
+  .orb1{width:600px;height:600px;background:rgba(201,168,76,.06);
+    top:-200px;right:-200px;animation:orbFloat 12s ease-in-out infinite}
+  .orb2{width:400px;height:400px;background:rgba(201,168,76,.04);
+    bottom:-100px;left:-100px;animation:orbFloat 15s ease-in-out infinite reverse}
+  @keyframes orbFloat{
+    0%,100%{transform:translate(0,0)}
+    50%{transform:translate(30px,-30px)}
+  }
+  .hero-content{
+    position:relative;z-index:2;text-align:center;
+    padding:clamp(5rem,10vw,8rem) clamp(1rem,5vw,3rem) 4rem;
+    max-width:900px;
+  }
+  .hero-eyebrow{
+    font-size:clamp(.65rem,1.5vw,.8rem);letter-spacing:.5em;
+    text-transform:uppercase;color:var(--gold);
+    margin-bottom:1.5rem;opacity:0;
+    animation:fadeUp .8s ease 1.8s forwards;
+  }
+  .hero-title{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(3rem,9vw,8rem);
+    font-weight:900;line-height:.95;
+    color:var(--white);
+    margin-bottom:1.5rem;
+  }
+  .hero-title span{
+    display:block;overflow:hidden;
+  }
+  .hero-title span em{
+    display:block;
+    font-style:italic;color:var(--gold);
+    transform:translateY(100%);
+    animation:slideUp .9s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  .hero-title span:nth-child(1) em{animation-delay:2s}
+  .hero-title span:nth-child(2) em{animation-delay:2.15s}
+  .hero-title span:nth-child(3) em{animation-delay:2.3s}
+  .hero-desc{
+    font-size:clamp(.9rem,2vw,1.1rem);
+    color:var(--muted);max-width:520px;margin:0 auto 3rem;
+    line-height:1.8;opacity:0;
+    animation:fadeUp .8s ease 2.7s forwards;
+  }
+  .hero-cta{
+    display:inline-flex;align-items:center;gap:1rem;
+    border:1px solid rgba(201,168,76,.5);
+    padding:1rem 2.5rem;color:var(--gold);
+    text-decoration:none;font-size:.8rem;
+    letter-spacing:.3em;text-transform:uppercase;
+    transition:all .4s;position:relative;overflow:hidden;
+    opacity:0;animation:fadeUp .8s ease 3s forwards;
+    font-weight:400;
+  }
+  .hero-cta::before{
+    content:'';position:absolute;inset:0;
+    background:var(--gold);transform:translateX(-100%);
+    transition:transform .4s cubic-bezier(.16,1,.3,1);
+  }
+  .hero-cta:hover{color:var(--dark)}
+  .hero-cta:hover::before{transform:translateX(0)}
+  .hero-cta span{position:relative;z-index:1}
+  .hero-scroll{
+    position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:.5rem;
+    opacity:0;animation:fadeUp .8s ease 3.3s forwards;
+  }
+  .hero-scroll-line{
+    width:1px;height:60px;
+    background:linear-gradient(to bottom,var(--gold),transparent);
+    animation:scrollLine 2s ease-in-out infinite;
+  }
+  .hero-scroll-text{
+    font-size:.65rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;
+    transform:rotate(90deg) translateX(15px);
+    white-space:nowrap;
+  }
+  @keyframes scrollLine{
+    0%{transform:scaleY(0);transform-origin:top}
+    50%{transform:scaleY(1);transform-origin:top}
+    51%{transform:scaleY(1);transform-origin:bottom}
+    100%{transform:scaleY(0);transform-origin:bottom}
+  }
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes slideUp{
+    to{transform:translateY(0)}
+  }
+
+  /* SECTION BASE */
+  section{padding:clamp(5rem,10vw,8rem) clamp(1rem,5vw,4rem)}
+  .section-label{
+    font-size:.7rem;letter-spacing:.5em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:1rem;
+  }
+  .section-label::before{content:'';width:40px;height:1px;background:var(--gold)}
+  .section-title{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2rem,5vw,3.5rem);font-weight:700;
+    line-height:1.1;color:var(--white);margin-bottom:1rem;
+  }
+  .section-title em{font-style:italic;color:var(--gold)}
+  .section-sub{
+    color:var(--muted);font-size:clamp(.9rem,1.5vw,1rem);
+    line-height:1.8;max-width:500px;
+  }
+
+  /* ADVANTAGES */
+  #advantages{background:var(--dark2)}
+  .adv-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+    gap:1.5rem;margin-top:4rem;
+  }
+  .adv-card{
+    border:1px solid rgba(201,168,76,.1);
+    padding:2.5rem 2rem;
+    position:relative;overflow:hidden;
+    transition:all .5s ease;
+    background:rgba(255,255,255,.02);
+  }
+  .adv-card::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(201,168,76,.05),transparent);
+    opacity:0;transition:opacity .5s;
+  }
+  .adv-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-6px)}
+  .adv-card:hover::before{opacity:1}
+  .adv-num{
+    font-family:'Playfair Display',serif;
+    font-size:4rem;font-weight:900;
+    color:rgba(201,168,76,.08);
+    position:absolute;top:1rem;right:1.5rem;line-height:1;
+  }
+  .adv-icon{
+    width:48px;height:48px;border:1px solid rgba(201,168,76,.3);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    margin-bottom:1.5rem;font-size:1.3rem;
+    background:rgba(201,168,76,.05);
+  }
+  .adv-title{
+    font-family:'Playfair Display',serif;
+    font-size:1.2rem;font-weight:700;
+    color:var(--white);margin-bottom:.8rem;
+  }
+  .adv-text{color:var(--muted);font-size:.9rem;line-height:1.7}
+
+  /* SERVICES */
+  #services{background:var(--dark)}
+  .svc-header{
+    display:flex;flex-wrap:wrap;
+    justify-content:space-between;align-items:flex-end;
+    gap:2rem;margin-bottom:4rem;
+  }
+  .svc-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
+    gap:2px;
+  }
+  .svc-item{
+    position:relative;overflow:hidden;
+    background:var(--dark3);
+    padding:3rem 2.5rem;
+    transition:all .5s ease;
+    cursor:pointer;
+    min-height:220px;
+  }
+  .svc-item::after{
+    content:'';position:absolute;bottom:0;left:0;
+    width:0;height:2px;background:var(--gold);
+    transition:width .5s cubic-bezier(.16,1,.3,1);
+  }
+  .svc-item:hover::after{width:100%}
+  .svc-item:hover{background:rgba(201,168,76,.04)}
+  .svc-num{
+    font-family:'Playfair Display',serif;
+    font-size:.9rem;color:var(--gold);
+    letter-spacing:.2em;margin-bottom:1.5rem;
+  }
+  .svc-title{
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem;font-weight:700;
+    color:var(--white);margin-bottom:.8rem;
+    line-height:1.2;
+  }
+  .svc-text{color:var(--muted);font-size:.85rem;line-height:1.7}
+  .svc-arrow{
+    position:absolute;right:2rem;bottom:2rem;
+    width:36px;height:36px;border:1px solid rgba(201,168,76,.3);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:var(--gold);font-size:.9rem;
+    transition:all .4s;transform:rotate(-45deg);
+  }
+  .svc-item:hover .svc-arrow{
+    background:var(--gold);color:var(--dark);
+    transform:rotate(0deg);
+  }
+
+  /* ASSORTMENT */
+  #assortment{background:var(--dark2)}
+  .assort-intro{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:4rem;align-items:center;margin-bottom:5rem;
+  }
+  @media(max-width:768px){.assort-intro{grid-template-columns:1fr}}
+  .assort-visual{
+    position:relative;height:400px;
+  }
+  .assort-shape{
+    position:absolute;border:1px solid rgba(201,168,76,.2);
+  }
+  .as1{inset:0;border-radius:2px}
+  .as2{
+    inset:2rem;
+    background:linear-gradient(135deg,rgba(201,168,76,.06),rgba(201,168,76,.02));
+    animation:shapeRotate 20s linear infinite;
+  }
+  .as3{
+    width:100px;height:100px;
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(201,168,76,.2),transparent);
+    animation:shapeRotate 10s linear infinite reverse;
+  }
+  @keyframes shapeRotate{
+    to{transform:rotate(360deg)}
+  }
+  .assort-center-text{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    text-align:center;z-index:2;
+  }
+  .assort-center-text .big{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(3rem,6vw,5rem);font-weight:900;
+    color:var(--gold);opacity:.3;line-height:1;
+  }
+  .assort-tags{
+    display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2.5rem;
+  }
+  .tag{
+    border:1px solid rgba(201,168,76,.25);
+    padding:.5rem 1.2rem;font-size:.78rem;
+    letter-spacing:.15em;text-transform:uppercase;
+    color:var(--muted);transition:all .3s;
+  }
+  .tag:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.05)}
+  .brand-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
+    gap:1px;background:rgba(201,168,76,.08);
+  }
+  .brand-item{
+    background:var(--dark2);padding:2rem;
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;gap:.8rem;
+    transition:all .4s;min-height:140px;
+  }
+  .brand-item:hover{background:rgba(201,168,76,.04)}
+  .brand-logo{
+    font-family:'Playfair Display',serif;
+    font-size:1.3rem;font-weight:700;
+    color:rgba(201,168,76,.5);letter-spacing:.1em;
+    transition:color .4s;
+  }
+  .brand-item:hover .brand-logo{color:var(--gold)}
+  .brand-cat{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  /* CONTACT / MAP */
+  #contact{background:var(--dark)}
+  .contact-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:4rem;align-items:start;
+  }
+  @media(max-width:900px){.contact-grid{grid-template-columns:1fr}}
+  .contact-info{display:flex;flex-direction:column;gap:2rem}
+  .contact-item{
+    display:flex;gap:1.5rem;align-items:flex-start;
+    padding:1.5rem;border:1px solid rgba(201,168,76,.1);
+    transition:border-color .3s;
+  }
+  .contact-item:hover{border-color:rgba(201,168,76,.3)}
+  .contact-icon{
+    width:44px;height:44px;border:1px solid rgba(201,168,76,.3);
+    border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:1.1rem;flex-shrink:0;
+    background:rgba(201,168,76,.05);
+  }
+  .contact-label{
+    font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:.4rem;
+  }
+  .contact-value{color:var(--text);font-size:.95rem;line-height:1.6}
+  .contact-value a{color:var(--gold);text-decoration:none}
+  .map-wrap{
+    border:1px solid rgba(201,168,76,.1);overflow:hidden;
+    height:420px;position:relative;
+  }
+  .map-wrap iframe{width:100%;height:100%;border:none;filter:grayscale(100%) invert(100%) hue-rotate(180deg);opacity:.8}
+
+  /* FOOTER */
+  footer{
+    background:rgba(201,168,76,.04);
+    border-top:1px solid rgba(201,168,76,.1);
+    padding:3rem clamp(1rem,5vw,4rem);
+    display:flex;flex-wrap:wrap;
+    justify-content:space-between;align-items:center;gap:2rem;
+  }
+  .footer-logo{
+    font-family:'Playfair Display',serif;
+    font-size:1.8rem;font-weight:900;color:var(--gold);
+    letter-spacing:.12em;
+  }
+  .footer-text{color:var(--muted);font-size:.8rem;letter-spacing:.1em}
+  .footer-social{display:flex;gap:1rem}
+  .social-link{
+    width:38px;height:38px;border:1px solid rgba(201,168,76,.3);
+    border-radius:50%;display:flex;align-items:center;
+    justify-content:center;color:var(--muted);text-decoration:none;
+    transition:all .3s;font-size:.9rem;
+  }
+  .social-link:hover{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+
+  /* REVEAL ANIMATIONS */
+  .reveal{
+    opacity:0;transform:translateY(40px);
+    transition:opacity .8s ease,transform .8s ease;
+  }
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .reveal-left{
+    opacity:0;transform:translateX(-40px);
+    transition:opacity .8s ease,transform .8s ease;
+  }
+  .reveal-left.visible{opacity:1;transform:translateX(0)}
+  .reveal-right{
+    opacity:0;transform:translateX(40px);
+    transition:opacity .8s ease,transform .8s ease;
+  }
+  .reveal-right.visible{opacity:1;transform:translateX(0)}
+
+  /* DIVIDERS */
+  .gold-line{
+    width:100%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(201,168,76,.3),transparent);
+    margin:0;
+  }
+
+  /* LANG CONTENT */
+  [data-lang]{display:none}
+  [data-lang].active{display:block}
+  span[data-lang]{display:none}
+  span[data-lang].active{display:inline}
+
+  /* MOBILE TWEAKS */
+  @media(max-width:480px){
+    .svc-grid{grid-template-columns:1fr}
+    .brand-grid{grid-template-columns:1fr 1fr}
+    .adv-grid{grid-template-columns:1fr}
+    footer{flex-direction:column;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- NOISE -->
+<div class="noise"></div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-particles" id="particles"></div>
+  <div class="loader-logo">AVON</div>
+  <div class="loader-sub">Studio · Cheb</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">AVON</a>
+  <div class="nav-links" id="navLinks">
+    <a href="#advantages" data-nav="advantages">
+      <span data-lang="cs" class="active">Výhody</span>
+      <span data-lang="en">Benefits</span>
+      <span data-lang="de">Vorteile</span>
+      <span data-lang="ru">Преимущества</span>
+    </a>
+    <a href="#services" data-nav="services">
+      <span data-lang="cs" class="active">Služby</span>
+      <span data-lang="en">Services</span>
+      <span data-lang="de">Leistungen</span>
+      <span data-lang="ru">Услуги</span>
+    </a>
+    <a href="#assortment" data-nav="assortment">
+      <span data-lang="cs" class="active">Sortiment</span>
+      <span data-lang="en">Products</span>
+      <span data-lang="de">Sortiment</span>
+      <span data-lang="ru">Ассортимент</span>
+    </a>
+    <a href="#contact" data-nav="contact">
+      <span data-lang="cs" class="active">Kontakt</span>
+      <span data-lang="en">Contact</span>
+      <span data-lang="de">Kontakt</span>
+      <span data-lang="ru">Контакт</span>
+    </a>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-l="cs">CS</button>
+      <button class="lang-btn" data-l="en">EN</button>
+      <button class="lang-btn" data-l="de">DE</button>
+      <button class="lang-btn" data-l="ru">RU</button>
+    </div>
+  </div>
+  <div class="nav-menu" id="navMenu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines">
+    <div class="hero-line" style="top:30%;width:60%;left:-20%;animation-delay:0s;animation-duration:10s"></div>
+    <div class="hero-line" style="top:60%;width:80%;left:-30%;animation-delay:3s;animation-duration:12s"></div>
+    <div class="hero-line" style="top:80%;width:50%;left:10%;animation-delay:6s;animation-duration:9s"></div>
+  </div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">
+      <span data-lang="cs" class="active">Studio krásy · Cheb</span>
+      <span data-lang="en">Beauty Studio · Cheb</span>
+      <span data-lang="de">Beautystudio · Cheb</span>
+      <span data-lang="ru">Студия красоты · Хеб</span>
+    </p>
+    <h1 class="hero-title">
+      <span><em data-lang="cs" class="active">Krása</em><em data-lang="en">Beauty</em><em data-lang="de">Schönheit</em><em data-lang="ru">Красота</em></span>
+      <span><em data-lang="cs" class="active">je umění</em><em data-lang="en">is art</em><em data-lang="de">ist Kunst</em><em data-lang="ru">это искусство</em></span>
+    </h1>
+    <p class="hero-desc">
+      <span data-lang="cs" class="active">Profesionální péče o krásu s prémiovou kosmetikou AVON. Váš styl, naše vášeň.</span>
+      <span data-lang="en">Professional beauty care with premium AVON cosmetics. Your style, our passion.</span>
+      <span data-lang="de">Professionelle Schönheitspflege mit erstklassiger AVON-Kosmetik. Ihr Stil, unsere Leidenschaft.</span>
+      <span data-lang="ru">Профессиональный уход за красотой с премиальной косметикой AVON. Ваш стиль — наша страсть.</span>
+    </p>
+    <a href="#contact" class="hero-cta">
+      <span>
+        <span data-lang="cs" class="active">Rezervovat termín</span>
+        <span data-lang="en">Book appointment</span>
+        <span data-lang="de">Termin buchen</span>
+        <span data-lang="ru">Записаться</span>
+      </span>
+    </a>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <div class="hero-scroll-text">scroll</div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="section-label reveal">
+    <span data-lang="cs" class="active">Proč my</span>
+    <span data-lang="en">Why us</span>
+    <span data-lang="de">Warum wir</span>
+    <span data-lang="ru">Почему мы</span>
+  </div>
+  <h2 class="section-title reveal">
+    <em>
+      <span data-lang="cs" class="active">Výhody</span>
+      <span data-lang="en">Our</span>
+      <span data-lang="de">Unsere</span>
+      <span data-lang="ru">Наши</span>
+    </em>
+    <span data-lang="cs" class="active"> spolupráce</span>
+    <span data-lang="en"> advantages</span>
+    <span data-lang="de"> Vorteile</span>
+    <span data-lang="ru"> преимущества</span>
+  </h2>
+  <div class="adv-grid">
+    <div class="adv-card reveal" style="transition-delay:.1s">
+      <div class="adv-num">01</div>
+      <div class="adv-icon">✦</div>
+      <div class="adv-title">
+        <span data-lang="cs" class="active">Prémiová kvalita</span>
+        <span data-lang="en">Premium quality</span>
+        <span data-lang="de">Premium-Qualität</span>
+        <span data-lang="ru">Премиум качество</span>
+      </div>
+      <div class="adv-text">
+        <span data-lang="cs" class="active">Používáme výhradně originální produkty AVON nejvyšší kvality, ověřené a bezpečné pro každý typ pleti.</span>
+        <span data-lang="en">We use only original AVON products of the highest quality, proven and safe for every skin type.</span>
+        <span data-lang="de">Wir verwenden ausschließlich originale AVON-Produkte höchster Qualität, erprobt und sicher für jeden Hauttyp.</span>
+        <span data-lang="ru">Используем только оригинальную продукцию AVON высшего качества, проверенную и безопасную для любого типа кожи.</span>
+      </div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.2s">
+      <div class="adv-num">02</div>
+      <div class="adv-icon">◈</div>
+      <div class="adv-title">
+        <span data-lang="cs" class="active">Zkušení odborníci</span>
+        <span data-lang="en">Experienced specialists</span>
+        <span data-lang="de">Erfahrene Spezialisten</span>
+        <span data-lang="ru">Опытные специалисты</span>
+      </div>
+      <div class="adv-text">
+        <span data-lang="cs" class="active">Náš tým tvoří certifikovaní kosmetičtí specialisté s mnohaletou praxí v oboru.</span>
+        <span data-lang="en">Our team consists of certified beauty specialists with many years of industry experience.</span>
+        <span data-lang="de">Unser Team besteht aus zertifizierten Kosmetikspezialisten mit langjähriger Branchenerfahrung.</span>
+        <span data-lang="ru">Наша команда состоит из сертифицированных специалистов по красоте с многолетним опытом работы в отрасли.</span>
+      </div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.3s">
+      <div class="adv-num">03</div>
+      <div class="adv-icon">⬡</div>
+      <div class="adv-title">
+        <span data-lang="cs" class="active">Individuální přístup</span>
+        <span data-lang="en">Individual approach</span>
+        <span data-lang="de">Individueller Ansatz</span>
+        <span data-lang="ru">Индивидуальный подход</span>
+      </div>
+      <div class="adv-text">
+        <span data-lang="cs" class="active">Každý klient dostane péči přizpůsobenou jeho specifickým potřebám a přáním.</span>
+        <span data-lang="en">Every client receives care tailored to their specific needs and wishes.</span>
+        <span data-lang="de">Jeder Kunde erhält eine auf seine spezifischen Bedürfnisse und Wünsche zugeschnittene Betreuung.</span>
+        <span data-lang="ru">Каждый клиент получает уход, адаптированный к его конкретным потребностям и пожеланиям.</span>
+      </div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.4s">
+      <div class="adv-num">04</div>
+      <div class="adv-icon">◎</div>
+      <div class="adv-title">
+        <span data-lang="cs" class="active">Příjemná atmosféra</span>
+        <span data-lang="en">Pleasant atmosphere</span>
+        <span data-lang="de">Angenehme Atmosphäre</span>
+        <span data-lang="ru">Приятная атмосфера</span>
+      </div>
+      <div class="adv-text">
+        <span data-lang="cs" class="active">Studio je navrženo tak, aby bylo místem odpočinku a relaxace — útočiště od každodenního shonu.</span>
+        <span data-lang="en">The studio is designed to be a place of rest and relaxation — a refuge from the daily hustle.</span>
+        <span data-lang="de">Das Studio ist so gestaltet, dass es ein Ort der Ruhe und Entspannung ist — ein Zufluchtsort vom täglichen Stress.</span>
+        <span data-lang="ru">Студия создана как место отдыха и релаксации — убежище от ежедневной суеты.</span>
+      </div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.5s">
+      <div class="adv-num">05</div>
+      <div class="adv-icon">✧</div>
+      <div class="adv-title">
+        <span data-lang="cs" class="active">Centrum Chebu</span>
+        <span data-lang="en">Cheb city center</span>
+        <span data-lang="de">Zentrum von Cheb</span>
+        <span data-lang="ru">Центр Хеба</span>
+      </div>
+      <div class="adv-text">
+        <span data-lang="cs" class="active">Pohodlná dostupnost v centru města s možností parkování v bezprostřední blízkosti.</span>
+        <span data-lang="en">Convenient accessibility in the city center with parking available in the immediate vicinity.</span>
+        <span data-lang="de">Bequeme Erreichbarkeit im Stadtzentrum mit Parkmöglichkeiten in unmittelbarer Nähe.</span>
+        <span data-lang="ru">Удобное расположение в центре города с возможностью парковки в непосредственной близости.</span>
+      </div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.6s">
+      <div class="adv-num">06</div>
+      <div class="adv-icon">⬟</div>
+      <div class="adv-title">
+        <span data-lang="cs" class="active">Online rezervace</span>
+        <span data-lang="en">Online booking</span>
+        <span data-lang="de">Online-Buchung</span>
+        <span data-lang="ru">Онлайн-запись</span>
+      </div>
+      <div class="adv-text">
+        <span data-lang="cs" class="active">Rezervujte si svůj termín online 24/7 nebo nás kontaktujte přímo — jsme tu pro vás.</span>
+        <span data-lang="en">Book your appointment online 24/7 or contact us directly — we're here for you.</span>
+        <span data-lang="de">Buchen Sie Ihren Termin online 24/7 oder kontaktieren Sie uns direkt — wir sind für Sie da.</span>
+        <span data-lang="ru">Запишитесь онлайн 24/7 или свяжитесь с нами напрямую — мы здесь для вас.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="svc-header">
+    <div>
+      <div class="section-label reveal">
+        <span data-lang="cs" class="active">Co nabízíme</span>
+        <span data-lang="en">What we offer</span>
+        <span data-lang="de">Was wir anbieten</span>
+        <span data-lang="ru">Что мы предлагаем</span>
+      </div>
+      <h2 class="section-title reveal">
+        <em>
+          <span data-lang="cs" class="active">Služby</span>
+          <span data-lang="en">Our</span>
+          <span data-lang="de">Unsere</span>
+          <span data-lang="ru">Наши</span>
+        </em>
+        <span data-lang="cs" class="active"> studia</span>
+        <span data-lang="en"> services</span>
+        <span data-lang="de"> Leistungen</span>
+        <span data-lang="ru"> услуги</span>
+      </h2>
+    </div>
+    <p class="section-sub reveal">
+      <span data-lang="cs" class="active">Komplexní péče o vaši krásu od hlavy až k patě.</span>
+      <span data-lang="en">Comprehensive beauty care from head to toe.</span>
+      <span data-lang="de">Umfassende Schönheitspflege von Kopf bis Fuß.</span>
+      <span data-lang="ru">Комплексный уход за красотой с головы до ног.</span>
+    </p>
+  </div>
+  <div class="svc-grid">
+    <div class="svc-item reveal">
+      <div class="svc-num">01</div>
+      <h3 class="svc-title">
+        <span data-lang="cs" class="active">Péče o pleť</span>
+        <span data-lang="en">Skin care</span>
+        <span data-lang="de">Hautpflege</span>
+        <span data-lang="ru">Уход за кожей</span>
+      </h3>
+      <p class="svc-text">
+        <span data-lang="cs" class="active">Čistící procedury, hydratace, anti-aging ošetření pleti s produkty AVON.</span>
+        <span data-lang="en">Cleansing procedures, hydration, anti-aging skin treatments with AVON products.</span>
+        <span data-lang="de">Reinigungsprozeduren, Feuchtigkeitspflege, Anti-Aging-Behandlungen mit AVON-Produkten.</span>
+        <span data-lang="ru">Очищающие процедуры, увлажнение, антивозрастные процедуры по уходу за кожей с продуктами AVON.</span>
+      </p>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-item reveal" style="transition-delay:.1s">
+      <div class="svc-num">02</div>
+      <h3 class="svc-title">
+        <span data-lang="cs" class="active">Make-up & styling</span>
+        <span data-lang="en">Make-up & styling</span>
+        <span data-lang="de">Make-up & Styling</span>
+        <span data-lang="ru">Макияж и стайлинг</span>
+      </h3>
+      <p class="svc-text">
+        <span data-lang="cs" class="active">Profesionální líčení pro každou příležitost — od denního make-upu po slavnostní.</span>
+        <span data-lang="en">Professional make-up for every occasion — from everyday to festive looks.</span>
+        <span data-lang="de">Professionelles Make-up für jeden Anlass — vom Alltags- bis zum festlichen Look.</span>
+        <span data-lang="ru">Профессиональный макияж для любого случая — от повседневного до торжественного.</span>
+      </p>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-item reveal" style="transition-delay:.2s">
+      <div class="svc-num">03</div>
+      <h3 class="svc-title">
+        <span data-lang="cs" class="active">Péče o tělo</span>
+        <span data-lang="en">Body care</span>
+        <span data-lang="de">Körperpflege</span>
+        <span data-lang="ru">Уход за телом</span>
+      </h3>
+      <p class="svc-text">
+        <span data-lang="cs" class="active">Relaxační masáže, ošetření těla a aromaterapie pro dokonalý odpočinek.</span>
+        <span data-lang="en">Relaxation massages, body treatments and aromatherapy for perfect relaxation.</span>
+        <span data-lang="de">Entspannungsmassagen, Körperbehandlungen und Aromatherapie für perfekte Entspannung.</span>
+        <span data-lang="ru">Расслабляющие массажи, процедуры по уходу за телом и ароматерапия для идеального отдыха.</span>
+      </p>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-item reveal" style="transition-delay:.3s">
+      <div class="svc-num">04</div>
+      <h3 class="svc-title">
+        <span data-lang="cs" class="active">Líčení obočí & řas</span>
+        <span data-lang="en">Brow & lash styling</span>
+        <span data-lang="de">Augenbrauen & Wimpern</span>
+        <span data-lang="ru">Брови и ресницы</span>
+      </h3>
+      <p class="svc-text">
+        <span data-lang="cs" class="active">Tvarování, barvení a laminace obočí a řas pro výrazný pohled.</span>
+        <span data-lang="en">Shaping, tinting and lamination of eyebrows and lashes for a striking look.</span>
+        <span data-lang="de">Formung, Färbung und Laminierung von Augenbrauen und Wimpern für einen ausdrucksstarken Blick.</span>
+        <span data-lang="ru">Коррекция, окрашивание и ламинирование бровей и ресниц для выразительного взгляда.</span>
+      </p>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-item reveal" style="transition-delay:.4s">
+      <div class="svc-num">05</div>
+      <h3 class="svc-title">
+        <span data-lang="cs" class="active">Poradenství & konzultace</span>
+        <span data-lang="en">Beauty consulting</span>
+        <span data-lang="de">Beratung & Konsultation</span>
+        <span data-lang="ru">Консультации по красоте</span>
+      </h3>
+      <p class="svc-text">
+        <span data-lang="cs" class="active">Individuální konzultace o pleti, výběru kosmetiky a vytvoření osobního beauty rutinu.</span>
+        <span data-lang="en">Individual consultations on skin care, cosmetics selection and creating a personal beauty routine.</span>
+        <span data-lang="de">Individuelle Beratung zu Hautpflege, Kosmetikauswahl und der Erstellung einer persönlichen Beauty-Routine.</span>
+        <span data-lang="ru">Индивидуальные консультации по уходу за кожей, выбору косметики и созданию личного beauty-рутина.</span>
+      </p>
+      <div class="svc-arrow">→</div>
+    </div>
+    <div class="svc-item reveal" style="transition-delay:.5s">
+      <div class="svc-num">06</div>
+      <h3 class="svc-title">
+        <span data-lang="cs" class="active">Dárkové poukazy</span>
+        <span data-lang="en">Gift vouchers</span>
+        <span data-lang="de">Geschenkgutscheine</span>
+        <span data-lang="ru">Подарочные сертификаты</span>
+      </h3>
+      <p class="svc-text">
+        <span data-lang="cs" class="active">Darujte krásu — naše dárkové poukazy jsou ideálním dárkem pro vaše blízké.</span>
+        <span data-lang="en">Gift beauty — our vouchers are the perfect gift for your loved ones.</span>
+        <span data-lang="de">Schenken Sie Schönheit — unsere Gutscheine sind das perfekte Geschenk für Ihre Lieben.</span>
+        <span data-lang="ru">Подарите красоту — наши сертификаты станут идеальным подарком для ваших близких.</span>
+      </p>
+      <div class="svc-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- ASSORTMENT -->
+<section id="assortment">
+  <div class="assort-intro">
+    <div>
+      <div class="section-label reveal-left">
+        <span data-lang="cs" class="active">Produkty</span>
+        <span data-lang="en">Products</span>
+        <span data-lang="de">Produkte</span>
+        <span data-lang="ru">Продукты</span>
+      </div>
+      <h2 class="section-title reveal-left">
+        <em>
+          <span data-lang="cs" class="active">Sortiment</span>
+          <span data-lang="en">Our</span>
+          <span data-lang="de">Unser</span>
+          <span data-lang="ru">Наш</span>
+        </em>
+        <span data-lang="cs" class="active"> AVON</span>
+        <span data-lang="en"> assortment</span>
+        <span data-lang="de"> Sortiment</span>
+        <span data-lang="ru"> ассортимент</span>
+      </h2>
+      <p class="section-sub reveal-left" style="transition-delay:.2s">
+        <span data-lang="cs" class="active">Nabízíme kompletní sortiment kosmetiky AVON — od péče o pleť po dekorativní kosmetiku a vůně.</span>
+        <span data-lang="en">We offer a complete range of AVON cosmetics — from skin care to decorative cosmetics and fragrances.</span>
+        <span data-lang="de">Wir bieten ein komplettes Sortiment an AVON-Kosmetik — von der Hautpflege bis hin zu dekorativer Kosmetik und Düften.</span>
+        <span data-lang="ru">Предлагаем полный ассортимент косметики AVON — от средств по уходу за кожей до декоративной косметики и ароматов.</span>
+      </p>
+      <div class="assort-tags reveal-left" style="transition-delay:.3s">
+        <div class="tag"><span data-lang="cs" class="active">Péče o pleť</span><span data-lang="en">Skin care</span><span data-lang="de">Hautpflege</span><span data-lang="ru">Уход за кожей</span></div>
+        <div class="tag"><span data-lang="cs" class="active">Make-up</span><span data-lang="en">Make-up</span><span data-lang="de">Make-up</span><span data-lang="ru">Макияж</span></div>
+        <div class="tag"><span data-lang="cs" class="active">Parfémy</span><span data-lang="en">Fragrances</span><span data-lang="de">Parfums</span><span data-lang="ru">Ароматы</span></div>
+        <div class="tag"><span data-lang="cs" class="active">Tělo & vlasy</span><span data-lang="en">Body & hair</span><span data-lang="de">Körper & Haar</span><span data-lang="ru">Тело и волосы</span></div>
+        <div class="tag"><span data-lang="cs" class="active">Wellness</span><span data-lang="en">Wellness</span><span data-lang="de">Wellness</span><span data-lang="ru">Велнес</span></div>
+        <div class="tag"><span data-lang="cs" class="active">Doplňky</span><span data-lang="en">Accessories</span><span data-lang="de">Zubehör</span><span data-lang="ru">Аксессуары</span></div>
+      </div>
+    </div>
+    <div class="assort-visual reveal-right">
+      <div class="assort-shape as1"></div>
+      <div class="assort-shape as2"></div>
+      <div class="assort-shape as3"></div>
+      <div class="assort-center-text">
+        <div class="big">AVON</div>
+        <p style="color:var(--muted);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;margin-top:.5rem">Since 1886</p>
+      </div>
+    </div>
+  </div>
+  <div class="brand-grid">
+    <div class="brand-item reveal">
+      <div class="brand-logo">ANEW</div>
+      <div class="brand-cat"><span data-lang="cs" class="active">Anti-aging péče</span><span data-lang="en">Anti-aging care</span><span data-lang="de">Anti-Aging-Pflege</span><span data-lang="ru">Антивозрастной уход</span></div>
+    </div>
+    <div class="brand-item reveal" style="transition-delay:.1s">
+      <div class="brand-logo">True Color</div>
+      <div class="brand-cat"><span data-lang="cs" class="active">Dekorativní kosmetika</span><span data-lang="en">Decorative cosmetics</span><span data-lang="de">Dekorative Kosmetik</span><span data-lang="ru">Декоративная косметика</span></div>
+    </div>
+    <div class="brand-item reveal" style="transition-delay:.2s">
+      <div class="brand-logo">Skin So Soft</div>
+      <div class="brand-cat"><span data-lang="cs" class="active">Péče o tělo</span><span data-lang="en">Body care</span><span data-lang="de">Körperpflege</span><span data-lang="ru">Уход за телом</span></div>
+    </div>
+    <div class="brand-item reveal" style="transition-delay:.3s">
+      <div class="brand-logo">Far Away</div>
+      <div class="brand-cat"><span data-lang="cs" class="active">Parfémy & vůně</span><span data-lang="en">Perfumes & fragrances</span><span data-lang="de">Parfums & Düfte</span><span data-lang="ru">Духи и ароматы</span></div>
+    </div>
+    <div class="brand-item reveal" style="transition-delay:.4s">
+      <div class="brand-logo">Planet Spa</div>
+      <div class="brand-cat"><span data-lang="cs" class="active">Spa & relaxace</span><span data-lang="en">Spa & relaxation</span><span data-lang="de">Spa & Entspannung</span><span data-lang="ru">Спа и релаксация</span></div>
+    </div>
+    <div class="brand-item reveal" style="transition-delay:.5s">
+      <div class="brand-logo">Avon Care</div>
+      <div class="brand-cat"><span data-lang="cs" class="active">Denní péče</span><span data-lang="en">Daily care</span><span data-lang="de">Tägliche Pflege</span><span data-lang="ru">Ежедневный уход</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label reveal">
+    <span data-lang="cs" class="active">Najděte nás</span>
+    <span data-lang="en">Find us</span>
+    <span data-lang="de">Finden Sie uns</span>
+    <span data-lang="ru">Найдите нас</span>
+  </div>
+  <h2 class="section-title reveal">
+    <em>
+      <span data-lang="cs" class="active">Kontakt</span>
+      <span data-lang="en">Contact</span>
+      <span data-lang="de">Kontakt</span>
+      <span data-lang="ru">Контакт</span>
+    </em>
+    <span data-lang="cs" class="active"> & adresa</span>
+    <span data-lang="en"> & address</span>
+    <span data-lang="de"> & Adresse</span>
+    <span data-lang="ru"> и адрес</span>
+  </h2>
+  <div class="contact-grid" style="margin-top:3rem">
+    <div class="contact-info">
+      <div class="contact-item reveal">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label"><span data-lang="cs" class="active">Adresa</span><span data-lang="en">Address</span><span data-lang="de">Adresse</span><span data-lang="ru">Адрес</span></div>
+          <div class="contact-value">AVON STUDIO<br>Cheb, Česká republika</div>
+        </div>
+      </div>
+      <div class="contact-item reveal" style="transition-delay:.1s">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-label"><span data-lang="cs" class="active">Otevírací doba</span><span data-lang="en">Opening hours</span><span data-lang="de">Öffnungszeiten</span><span data-lang="ru">Часы работы</span></div>
+          <div class="contact-value">
+            <span data-lang="cs" class="active">Po–Pá: 9:00 – 18:00<br>So: 9:00 – 14:00<br>Ne: zavřeno</span>
+            <span data-lang="en">Mon–Fri: 9:00 – 18:00<br>Sat: 9:00 – 14:00<br>Sun: closed</span>
+            <span data-lang="de">Mo–Fr: 9:00 – 18:00<br>Sa: 9:00 – 14:00<br>So: geschlossen</span>
+            <span data-lang="ru">Пн–Пт: 9:00 – 18:00<br>Сб: 9:00 – 14:00<br>Вс: закрыто</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-item reveal" style="transition-delay:.2s">
+        <div class="contact-icon">✉</div>
+        <div>
+          <div class="contact-label"><span data-lang="cs" class="active">Rezervace</span><span data-lang="en">Booking</span><span data-lang="de">Buchung</span><span data-lang="ru">Запись</span></div>
+          <div class="contact-value">
+            <span data-lang="cs" class="active">Kontaktujte nás přes Google Maps nebo osobně</span>
+            <span data-lang="en">Contact us via Google Maps or in person</span>
+            <span data-lang="de">Kontaktieren Sie uns über Google Maps oder persönlich</span>
+            <span data-lang="ru">Свяжитесь с нами через Google Maps или лично</span>
+            <br><a href="https://maps.app.goo.gl/XQcwcwk8B8GBZpQT7" target="_blank">Google Maps →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="map-wrap reveal-right">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d781.9627563541!2d12.6612084!3d50.1792373!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47a091005118937d%3A0xcb99f7f8159ef0fc!2sAVON%20STUDIO!5e0!3m2!1scs!2scz!4v1714000000000!5m2!1scs!2scz"
+        allowfullscreen="" loading="lazy">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AVON</div>
+  <div class="footer-text">
+    <span data-lang="cs" class="active">© 2024 AVON STUDIO Cheb. Všechna práva vyhrazena.</span>
+    <span data-lang="en">© 2024 AVON STUDIO Cheb. All rights reserved.</span>
+    <span data-lang="de">© 2024 AVON STUDIO Cheb. Alle Rechte vorbehalten.</span>
+    <span data-lang="ru">© 2024 AVON STUDIO Хеб. Все права защищены.</span>
+  </div>
+  <div class="footer-social">
+    <a href="https://maps.app.goo.gl/XQcwcwk8B8GBZpQT7" target="_blank" class="social-link" title="Google Maps">◎</a>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+function lerp(a,b,t){return a+(b-a)*t}
+(function anim(){
+  rx=lerp(rx,mx,.15);ry=lerp(ry,my,.15);
+  curRing.style.left=rx+'px';curRing.style.top=ry+'px';
+  requestAnimationFrame(anim);
+})();
+document.querySelectorAll('a,button,.adv-card,.svc-item,.brand-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cur.style.width='20px';cur.style.height='20px';
+    curRing.style.width='60px';curRing.style.height='60px';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cur.style.width='10px';cur.style.height='10px';
+    curRing.style.width='38px';curRing.style.height='38px';
+  });
+});
+
+// PARTICLES
+const pCont = document.getElementById('particles');
+for(let i=0;i<60;i++){
+  const p=document.createElement('div');
+  p.className='lp';
+  const x=Math.random()*100,y=Math.random()*100;
+  const tx=(Math.random()-0.5)*300,ty=(Math.random()-0.5)*300;
+  p.style.cssText=`left:${x}%;top:${y}%;
+    --tx:${tx}px;--ty:${ty}px;
+    animation-delay:${Math.random()*1}s;
+    animation-duration:${1.5+Math.random()}s`;
+  pCont.appendChild(p);
+}
+
+// LOADER
+setTimeout(()=>{
+  document.getElementById('loader').classList.add('hidden');
+  document.body.style.overflow='auto';
+},2400);
+
+// NAV SCROLL
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>50);
+});
+
+// MOBILE NAV
+const navMenu=document.getElementById('navMenu');
+const navLinks=document.getElementById('navLinks');
+navMenu.addEventListener('click',()=>{
+  navLinks.classList.toggle('open');
+});
+navLinks.querySelectorAll('a').forEach(a=>{
+  a.addEventListener('click',()=>navLinks.classList.remove('open'));
+});
+
+// LANGUAGE SWITCH
+let curLang='cs';
+function setLang(lang){
+  curLang=lang;
+  document.querySelectorAll('[data-lang]').forEach(el=>{
+    el.classList.toggle('active',el.dataset.lang===lang);
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.l===lang);
+  });
+  document.documentElement.lang=lang;
+}
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>setLang(btn.dataset.l));
+});
+
+// REVEAL ON SCROLL
+const reveals=document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+reveals.forEach(r=>obs.observe(r));
+</script>
+</body>
+</html>
